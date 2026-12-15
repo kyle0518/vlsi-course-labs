@@ -1,0 +1,63 @@
+name: Check and publish VLSI Course Labs
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+      - name: Install the checked GHDL 6.1.0 archive
+        run: |
+          archive="$RUNNER_TEMP/ghdl.tar.gz"
+          curl --fail --silent --show-error --location --max-time 120 \
+            https://github.com/ghdl/ghdl/releases/download/v6.1.0/ghdl-mcode-6.1.0-ubuntu24.04-x86_64.tar.gz -o "$archive"
+          echo "5bd26d92d459fa208fa05507598e4742d3ddd51b4233a756b72eed410dc3e588  $archive" | sha256sum --check
+          mkdir -p "$RUNNER_TEMP/ghdl"
+          tar -xzf "$archive" -C "$RUNNER_TEMP/ghdl" --no-same-owner --no-same-permissions
+          echo "$RUNNER_TEMP/ghdl/ghdl-mcode-6.1.0-ubuntu24.04-x86_64/bin" >> "$GITHUB_PATH"
+      - name: Install Chromium for acceptance tests
+        run: |
+          npm install --no-save --no-package-lock --ignore-scripts --no-fund --no-audit playwright@1.62.1
+          node node_modules/playwright/cli.js install --with-deps chromium
+      - name: Run the HDL oracle and check the generated Pages artifact
+        run: make browser
+      - if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: _site
+
+  deploy:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    needs: check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: vlsi-pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy the verified static waveform viewer
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

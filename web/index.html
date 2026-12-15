@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="Step through verified VHDL waveforms for a 64-cell automaton, a traffic light and a three-sample minimum detector.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; script-src 'self'; style-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>VLSI Course Labs · Clock Edge Explorer</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="trace-data.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#instrument">Skip to explorer</a>
+  <header class="hero">
+    <div class="container">
+      <div class="brand"><span aria-hidden="true">▣</span> VLSI COURSE LABS</div>
+      <div class="hero-grid">
+        <div>
+          <p class="kicker">DIGITAL LOGIC / INTERACTIVE WAVEFORMS</p>
+          <h1>Follow the<br>clock edge.</h1>
+          <p class="hero-copy">See what changes on each clock tick. Explore a 64-cell ring, a traffic-light state machine, and a sliding minimum detector.</p>
+        </div>
+        <figure class="hero-art">
+          <svg aria-hidden="true" viewBox="0 0 390 135" fill="none">
+            <g stroke="#6e96807a"><path d="M0 25h390M0 65h390M0 105h390M30 0v135M100 0v135M170 0v135M240 0v135M310 0v135M380 0v135"/></g>
+            <path d="M0 86h30V55h70v31h70V55h70v31h70V55h70v31h10" stroke="#a9ffb1" stroke-width="3"/>
+            <path d="M0 114h170V96h140v18h80" stroke="#ffcf80" stroke-width="2"/>
+            <path d="M170 2v130" stroke="#d9e9e2" stroke-dasharray="4 5"/>
+            <circle cx="170" cy="55" r="5" fill="#a9ffb1"/>
+          </svg>
+          <figcaption>Signals change together<br>at each rising edge.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </header>
+  <main class="container" id="instrument">
+    <div class="section-intro">
+      <div><p class="kicker">SIMULATION REPLAY</p><h2>Choose a circuit</h2></div>
+      <p class="provenance"><span aria-hidden="true"></span> GHDL trace · VHDL-2008</p>
+    </div>
+    <p class="explain">The browser replays recorded simulations. It does not compile VHDL or control an FPGA.</p>
+    <nav class="tabs" aria-label="Circuits" role="tablist">
+      <button type="button" id="tab-ring" role="tab" aria-selected="true" aria-controls="ring">01 · Cellular automaton</button>
+      <button type="button" id="tab-traffic" role="tab" aria-selected="false" aria-controls="traffic" tabindex="-1">02 · Traffic light</button>
+      <button type="button" id="tab-minimum" role="tab" aria-selected="false" aria-controls="minimum" tabindex="-1">03 · Unique minimum</button>
+    </nav>
+    <div id="missing" class="panel" role="status" hidden>Simulation data is missing. Run <code>make site</code> to generate the recorded traces.</div>
+    <div id="explorer">
+      <div class="panel transport">
+        <div class="nav-controls">
+          <button type="button" id="prev" aria-label="Previous edge">←</button>
+          <button type="button" id="play" aria-label="Play trace" aria-pressed="false">Play</button>
+          <button type="button" id="next" aria-label="Next edge">→</button>
+        </div>
+        <label class="seek"><span>Clock edge</span><input id="edge" type="range" min="0" max="31" value="0"></label>
+        <output id="edge-number" for="edge">0 / 31</output>
+      </div>
+      <section id="ring" class="panel lab" role="tabpanel" aria-labelledby="tab-ring">
+        <div class="lab-title"><div><p class="kicker">64 SYNCHRONOUS CELLS</p><h2>Cellular automaton</h2></div>
+          <label class="seed">Seed preset
+            <select id="seed">
+              <option value="A5A5A5A5A5A5A5A5">Original pattern (A5 repeated)</option>
+              <option value="0000000000000000">All zero · fixed point</option>
+              <option value="0000000000000001">One at cell 0</option>
+              <option value="8000000000000000">One at cell 63</option>
+              <option value="FFFFFFFFFFFFFFFF">All one · fixed point</option>
+              <option value="0123456789ABCDEF">Mixed nibbles</option>
+            </select>
+          </label>
+        </div>
+        <div class="readout tiles-three">
+          <div><span>State after edge</span><strong id="hex-state">—</strong></div>
+          <div><span>Modulo 21 output</span><strong id="residue">—</strong></div>
+          <div><span>Capture status</span><strong id="capture">—</strong></div>
+        </div>
+        <div id="cells" class="dots" aria-label="The 64 ring cells, numbered from cell zero"></div>
+        <label class="probe">Inspect a cell<input id="probe" type="range" min="0" max="63" value="0"></label>
+        <p id="rule" class="note"></p>
+        <p class="note">Each cell reads four positions from the previous ring: <code>i, i−1, i+2, i+1</code>. The indices wrap at both ends.</p>
+      </section>
+      <section id="traffic" class="panel lab" role="tabpanel" aria-labelledby="tab-traffic" hidden>
+        <div class="lab-title"><div><p class="kicker">SIX-PHASE STATE MACHINE</p><h2>Traffic light</h2></div></div>
+        <div class="fsm">
+          <div id="lamps" class="lamps" aria-label="Traffic light">
+            <span id="lamp-r" class="lamp red">Red</span><span id="lamp-y" class="lamp yellow">Yellow</span><span id="lamp-g" class="lamp green">Green</span>
+          </div>
+          <div class="readout">
+            <div><span>Active lamp</span><strong id="active">—</strong></div>
+            <div><span>Internal phase</span><strong id="phase">—</strong></div>
+            <div><span>Counter</span><strong id="counted">—</strong></div>
+          </div>
+        </div>
+        <p class="note">One lamp is on at a time. A rotation holds green for four edges, yellow for one, red for four, then yellow for one.</p>
+      </section>
+      <section id="minimum" class="panel lab" role="tabpanel" aria-labelledby="tab-minimum" hidden>
+        <div class="lab-title"><div><p class="kicker">THREE 4-BIT VALUES</p><h2>Unique minimum</h2></div></div>
+        <div class="readout tiles-three">
+          <div><span>Input at this edge</span><strong id="min-in">—</strong></div>
+          <div><span>Output mask</span><strong id="min-bits">—</strong></div>
+          <div><span>Decision</span><strong id="min-decision">—</strong></div>
+        </div>
+        <div class="registers tiles-three">
+          <div id="reg-a"><span>Newest</span><strong>—</strong></div>
+          <div id="reg-b"><span>Middle</span><strong>—</strong></div>
+          <div id="reg-c"><span>Oldest</span><strong>—</strong></div>
+        </div>
+        <p class="note">Edge 0 resets the registers. Every later edge shifts in one sample. A tie for lowest produces <code>000</code>; a tie above the unique lowest does not.</p>
+      </section>
+      <figure class="panel waveform">
+        <figcaption><div><p class="kicker">RECORDED SIGNALS</p><h2>Edge trace</h2></div><a id="csv" href="ring.csv" download>Download CSV ↓</a></figcaption>
+        <svg viewBox="0 0 840 205" id="wave" role="img" aria-label="Simulation waveform"></svg>
+        <p class="note">Samples are taken just after rising edges. The line between samples is a visual guide, not a propagation-delay measurement.</p>
+      </figure>
+    </div>
+  </main>
+  <footer class="container"><span>Educational simulation. No board, account or external services required.</span><a href="#instrument">Back to controls ↑</a></footer>
+  <noscript><p class="container">Enable JavaScript for the interactive replay. The three simulation CSVs are standard text files.</p></noscript>
+</body>
+</html>

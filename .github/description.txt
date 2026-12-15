@@ -1,0 +1,1 @@
+Explore three VHDL circuits with verified waveforms: a 64-cell automaton, traffic-light FSM, and sampled minimum detector.
