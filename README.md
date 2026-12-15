@@ -1,5 +1,7 @@
 # VLSI Course Labs
 
+**[Live Demo](https://kyle0518.github.io/vlsi-course-labs/)** · Replay actual GHDL waveforms in the browser.
+
 Step through recorded clock edges from three small, runnable VHDL circuits: a 64-cell cellular automaton, a traffic-light controller, and a unique-minimum detector. The simulator is GHDL. The browser is a trace viewer, not an FPGA or an HDL compiler.
 
 | Lab | What to try |
