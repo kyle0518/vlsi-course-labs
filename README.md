@@ -54,4 +54,4 @@ make browser     # optional: interaction tests at 320, 390 and 1280 px
 
 Set `CHROMIUM_PATH=/path/to/chromium` for an existing browser. The [Pages workflow](.github/workflows/pages.yml) runs the simulations and browser tests. Only a manual dispatch on `main` can deploy the checked site. No site is needed to use the labs locally.
 
-This is a behavioral reimplementation of selected coursework circuits with new tests and demo assets. It does not include the original assignment materials, student identifiers or vendor build products. No open-source license has been granted.
+This is a behavioral reimplementation of selected coursework circuits with new tests and demo assets. It does not include the original assignment materials, student identifiers or vendor build products. The original project materials are available under the [MIT + NO CLAUDE License (MITNC-1.0)](LICENSE), a source-available license. See the license for what it covers.
